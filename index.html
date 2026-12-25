@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>Vector Aim — 3D Aim Trainer</title>
+<style>
+:root{--bg:#090f19;--panel:#101925;--panel2:#152131;--line:#273a4b;--muted:#92a7b9;--text:#f2f7fa;--accent:#71ffd1;--warn:#ffb18a;font-family:Inter,Segoe UI,Arial,sans-serif;color:var(--text);background:var(--bg);font-synthesis:none}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden}button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+#game{position:fixed;inset:0;width:100%;height:100%;display:block;outline:none;background:#0b1420}body.active #game{cursor:none}
+#vignette{pointer-events:none;position:fixed;inset:0;box-shadow:inset 0 0 170px #0009;background:linear-gradient(0deg,#0003,transparent 30%);opacity:.8}
+#hud{position:fixed;inset:22px 24px auto;display:flex;align-items:flex-start;justify-content:space-between;gap:15px;pointer-events:none;transition:opacity .2s}.brand{display:flex;align-items:center;gap:10px}.mark{display:grid;place-items:center;width:38px;height:38px;border:1px solid #71ffd149;border-radius:11px;background:#71ffd112;color:var(--accent);font-size:21px;font-weight:900}.brand-name{font-weight:850;letter-spacing:.08em;font-size:13px}.brand-sub{font-size:11px;color:var(--muted);margin-top:4px}
+.stats{display:flex;gap:8px;justify-content:center;margin:0 auto}.stat{min-width:105px;padding:10px 14px 11px;background:#101925dd;border:1px solid #354b5c;border-radius:11px;backdrop-filter:blur(8px)}.stat-label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.12em;font-weight:650}.stat-value{font-variant-numeric:tabular-nums;font-size:25px;font-weight:800;margin-top:4px;line-height:1}.stat-value.accent{color:var(--accent)}.status{font-size:13px;color:var(--muted);padding:9px 0;text-align:right;min-width:145px}.status strong{display:block;font-size:13px;color:#d8e9f0;margin-bottom:4px}
+#crosshair{pointer-events:none;position:fixed;left:50%;top:50%;width:26px;height:26px;transform:translate(-50%,-50%);display:none;color:#eafcff;filter:drop-shadow(0 0 3px #0a1219)}body.active #crosshair{display:block}
+#crosshair i{position:absolute;display:block;background:currentColor;border-radius:1px}.cross-up{width:2px;height:6px;top:1px;left:12px}.cross-down{width:2px;height:6px;bottom:1px;left:12px}.cross-left{height:2px;width:6px;left:1px;top:12px}.cross-right{height:2px;width:6px;right:1px;top:12px}.cross-dot{width:3px;height:3px;top:11.5px;left:11.5px;border-radius:50%!important}#crosshair.hit{color:var(--accent);transform:translate(-50%,-50%) scale(1.24)}#crosshair.miss{color:var(--warn)}
+#feedback{position:fixed;left:50%;top:calc(50% + 36px);transform:translateX(-50%);color:var(--accent);font-weight:800;font-variant-numeric:tabular-nums;font-size:14px;opacity:0;pointer-events:none;text-shadow:0 2px 8px #000}#feedback.show{animation:feedback .5s ease-out}@keyframes feedback{0%{opacity:1;transform:translate(-50%,6px)}75%{opacity:.85}100%{opacity:0;transform:translate(-50%,-8px)}}
+#bottomHUD{position:fixed;left:24px;bottom:22px;right:24px;display:flex;align-items:flex-end;justify-content:space-between;pointer-events:none;color:var(--muted);font-size:13px}.key{display:inline-block;padding:3px 7px;border:1px solid #405263;border-bottom-width:2px;border-radius:5px;color:#e5eef3;font-weight:700;font-size:12px;margin-right:5px}.round-track{width:min(320px,40vw);height:4px;border-radius:6px;background:#314250;overflow:hidden;margin-top:9px}.round-track span{display:block;height:100%;width:100%;background:var(--accent);transform-origin:left;transition:width .15s linear}
+.overlay{position:fixed;inset:0;background:linear-gradient(100deg,#070d15ed 0%,#0a111beb 43%,#0a111b88 73%,#080f1a55 100%);display:flex;align-items:center;justify-content:center;padding:22px;z-index:3;overflow:auto}.overlay[hidden]{display:none}
+.panel{width:min(1060px,100%);display:grid;grid-template-columns:1.15fr .85fr;gap:32px;align-items:center}.panel.compact{width:min(460px,100%);display:block;background:#111c29ed;border:1px solid #32485b;border-radius:20px;padding:30px;box-shadow:0 28px 80px #0009;backdrop-filter:blur(14px)}
+.eyebrow{font-size:13px;color:var(--accent);font-weight:800;letter-spacing:.16em;text-transform:uppercase;margin:0 0 12px}.hero{font-size:clamp(46px,7vw,94px);line-height:.88;letter-spacing:-.075em;margin:0;font-weight:900}.hero span{color:var(--accent)}.lead{font-size:16px;color:#a9bac8;line-height:1.55;max-width:380px;margin:20px 0 25px}.mode-label{font-size:12px;text-transform:uppercase;color:#a3b7c5;letter-spacing:.11em;font-weight:800;margin-bottom:10px}
+.modes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.mode{text-align:left;background:#131f2de8;color:var(--text);border:1px solid #2a3b4b;border-radius:12px;padding:14px 10px;min-height:101px;transition:background .15s,border .15s,transform .15s}.mode:hover{background:#1a2b3a;transform:translateY(-2px)}.mode.selected{border-color:var(--accent);background:#17372f;box-shadow:inset 0 0 0 1px #71ffd13a}.mode-icon{display:block;color:var(--accent);font-size:23px;line-height:20px;font-weight:800;margin-bottom:10px}.mode b{display:block;font-size:14px}.mode small{display:block;font-size:11px;color:#a8bccb;margin-top:5px;line-height:1.2}
+.settings{background:#101a27e8;border:1px solid #2e4050;border-radius:20px;padding:25px;box-shadow:0 22px 80px #0005;backdrop-filter:blur(17px)}.settings-head{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:21px}.settings-head h2{font-size:18px;margin:0}.settings-head span{font-size:12px;color:var(--muted)}.field{margin:0 0 20px}.field .label-row{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:10px;font-size:14px;color:#dce6ef;font-weight:650}.value{color:var(--accent);font-variant-numeric:tabular-nums;font-weight:750}input[type=range]{width:100%;margin:0;accent-color:var(--accent);height:22px}select{width:100%;padding:10px 35px 10px 12px;border:1px solid #385063;border-radius:9px;background:#152330;color:var(--text);appearance:none;background-image:linear-gradient(45deg,transparent 50%,#b9c9d4 50%),linear-gradient(135deg,#b9c9d4 50%,transparent 50%);background-position:calc(100% - 17px) 50%,calc(100% - 12px) 50%;background-size:5px 5px;background-repeat:no-repeat}
+.field-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.primary,.secondary{border:0;border-radius:10px;padding:14px 18px;font-weight:850;letter-spacing:.02em;width:100%;transition:filter .15s,transform .15s}.primary{background:var(--accent);color:#071b18;box-shadow:0 10px 23px #71ffd123}.primary:hover,.secondary:hover{filter:brightness(1.1);transform:translateY(-1px)}.secondary{border:1px solid #3b5264;background:#172633;color:#eaf4f8;margin-top:9px}.mini-note{font-size:12px;color:#91a6b8;line-height:1.45;margin:13px 0 0;text-align:center}.hint{font-size:13px;color:#a9b9c6;margin:22px 0 0;display:flex;gap:13px;flex-wrap:wrap;align-items:center}
+.compact h2{font-size:33px;letter-spacing:-.035em;margin:0 0 8px}.compact .lead{margin:0 0 25px;font-size:15px}.result-score{color:var(--accent);font-size:58px;line-height:1.02;font-weight:900;letter-spacing:-.05em;margin:15px 0 4px;font-variant-numeric:tabular-nums}.result-label{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:800}.new-best{display:none;color:var(--accent);font-weight:800;font-size:12px;margin:12px 0}.result-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:24px 0}.result-grid>div{background:#182735;border:1px solid #2b4050;padding:12px;border-radius:10px}.result-grid strong{display:block;font-size:23px;font-variant-numeric:tabular-nums}.result-grid span{display:block;margin-top:4px;color:var(--muted);font-size:12px}.error{position:fixed;z-index:10;inset:0;background:#0e1824;color:white;display:grid;place-items:center;padding:25px}.error[hidden]{display:none}.error div{max-width:440px;line-height:1.6}.error h1{font-size:30px}.error p{color:var(--muted)}
+body:not(.active) #hud{opacity:.66}body.menu #hud .stats,body.menu #hud .status,body.menu #bottomHUD{visibility:hidden}
+@media(max-width:760px){#hud{inset:12px 12px auto;gap:8px}.brand{display:none}.stats{gap:5px;margin:0}.stat{min-width:63px;padding:8px 9px}.stat-label{font-size:9px}.stat-value{font-size:19px}.status{min-width:0;font-size:11px;padding:8px 0}.status strong{font-size:11px}.panel{grid-template-columns:1fr;gap:21px;max-width:480px}.overlay{padding:15px;align-items:safe center;background:#08111be0}.hero{font-size:55px}.lead{margin:13px 0 17px;font-size:14px}.settings{padding:17px}.field{margin-bottom:15px}.settings-head{margin-bottom:16px}.hint{margin:14px 0 0}.mode{min-height:90px;padding:10px}.panel.compact{padding:22px}#bottomHUD{left:12px;right:12px;bottom:12px;font-size:11px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body class="menu">
+<canvas id="game" aria-label="3D aim training arena" tabindex="0"></canvas>
+<div id="vignette"></div>
+<div id="hud">
+  <div class="brand"><div class="mark">V</div><div><div class="brand-name">VECTOR AIM</div><div class="brand-sub">PRECISION LAB</div></div></div>
+  <div class="stats" aria-label="Round statistics">
+    <div class="stat"><div class="stat-label">Time</div><div class="stat-value accent" id="time">60</div></div>
+    <div class="stat"><div class="stat-label">Score</div><div class="stat-value" id="score">0</div></div>
+    <div class="stat"><div class="stat-label">Hits</div><div class="stat-value" id="hits">0</div></div>
+    <div class="stat"><div class="stat-label">Accuracy</div><div class="stat-value" id="accuracy">0%</div></div>
+  </div>
+  <div class="status"><strong id="currentMode">FLICK</strong><span id="aimStatus">Mouse aim</span></div>
+</div>
+<div id="crosshair" aria-hidden="true"><i class="cross-up"></i><i class="cross-down"></i><i class="cross-left"></i><i class="cross-right"></i><i class="cross-dot"></i></div>
+<div id="feedback"></div>
+<div id="bottomHUD"><div><span class="key">ESC</span> Pause &nbsp; · &nbsp; <span class="key">LMB</span> Shoot</div><div><span id="streak">Streak: 0</span><div class="round-track"><span id="progress"></span></div></div></div>
+<section id="menu" class="overlay" aria-label="Aim trainer setup">
+  <div class="panel">
+    <div>
+      <p class="eyebrow">3D Training Arena</p>
+      <h1 class="hero">VECTOR<br><span>AIM.</span></h1>
+      <p class="lead">Sharpen your reaction time, precision, and target switching in a minimal first-person arena.</p>
+      <div class="mode-label">Choose your drill</div>
+      <div class="modes" role="group" aria-label="Drill">
+        <button class="mode selected" data-mode="flick" aria-pressed="true"><span class="mode-icon">◎</span><b>Flick</b><small>Single targets</small></button>
+        <button class="mode" data-mode="motion" aria-pressed="false"><span class="mode-icon">↔</span><b>Motion</b><small>Moving targets</small></button>
+        <button class="mode" data-mode="burst" aria-pressed="false"><span class="mode-icon">✣</span><b>Burst</b><small>Three targets</small></button>
+      </div>
+      <div class="hint"><span><span class="key">MOUSE</span> Look</span><span><span class="key">LMB</span> Shoot</span><span><span class="key">ESC</span> Pause</span></div>
+    </div>
+    <div class="settings">
+      <div class="settings-head"><h2>Training setup</h2><span>Practice freely</span></div>
+      <div class="field"><label class="label-row" for="sensitivity">Sensitivity <span class="value" id="sensValue">1.00</span></label><input id="sensitivity" type="range" min="0.25" max="3" step="0.05" value="1"></div>
+      <div class="field"><label class="label-row" for="fov">Vertical field of view <span class="value" id="fovValue">74°</span></label><input id="fov" type="range" min="50" max="100" step="1" value="74"></div>
+      <div class="field-grid">
+        <div class="field"><label class="label-row" for="duration">Round length</label><select id="duration"><option value="30">30 seconds</option><option value="60" selected>60 seconds</option><option value="90">90 seconds</option></select></div>
+        <div class="field"><label class="label-row" for="size">Target size</label><select id="size"><option value="large">Large</option><option value="normal" selected>Normal</option><option value="small">Small</option></select></div>
+      </div>
+      <button class="primary" id="start">Start training</button>
+      <p id="bestPreview" class="mini-note">Personal best: —</p>
+      <p class="mini-note">Desktop mouse recommended. No downloads or sign-in needed after opening this file.</p>
+    </div>
+  </div>
+</section>
+<section id="pause" class="overlay" hidden aria-label="Paused">
+  <div class="panel compact"><p class="eyebrow">Round paused</p><h2>Take a breath.</h2><p class="lead">Your round is frozen until you resume.</p><button class="primary" id="resume">Resume training</button><button class="secondary" id="restart">Restart round</button><button class="secondary" id="quit">Return to setup</button></div>
+</section>
+<section id="results" class="overlay" hidden aria-label="Round results">
+  <div class="panel compact"><p class="eyebrow" id="resultMode">Round complete</p><h2>Training complete</h2><div class="result-score" id="finalScore">0</div><div class="result-label">Total score</div><div class="new-best" id="newBest">NEW PERSONAL BEST</div><div class="result-grid"><div><strong id="finalHits">0</strong><span>Targets hit</span></div><div><strong id="finalAccuracy">0%</strong><span>Accuracy</span></div><div><strong id="finalStreak">0</strong><span>Best streak</span></div><div><strong id="finalRate">0</strong><span>Hits / minute</span></div></div><button class="primary" id="again">Train again</button><button class="secondary" id="back">Change settings</button></div>
+</section>
+<div id="error" class="error" hidden><div><h1>3D rendering unavailable.</h1><p id="errorText">This game requires WebGL. Try a modern desktop browser with hardware acceleration enabled.</p></div></div>
+<script>
+'use strict';
+(() => {
+const $=id=>document.getElementById(id);
+const canvas=$('game');
+let gl;
+try {gl=canvas.getContext('webgl',{antialias:true,alpha:false,powerPreference:'high-performance'})||canvas.getContext('experimental-webgl');}catch(e){}
+if(!gl){$('error').hidden=false;return;}
+const deg=Math.PI/180, clamp=(v,l,h)=>Math.max(l,Math.min(h,v)), random=(l,h)=>l+Math.random()*(h-l);
+const vec=(x=0,y=0,z=0)=>[x,y,z], add=(a,b)=>a.map((v,i)=>v+b[i]), sub=(a,b)=>a.map((v,i)=>v-b[i]), mul=(a,s)=>a.map(v=>v*s), dot=(a,b)=>a.reduce((n,v,i)=>n+v*b[i],0), cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]], norm=a=>mul(a,1/(Math.hypot(...a)||1));
+const color=(r,g,b)=>[r/255,g/255,b/255];
+const eye=[0,1.65,0];
+const vs=`
+attribute vec3 aPosition; attribute vec3 aNormal; attribute vec3 aColor;
+uniform mat4 uViewProj; uniform vec3 uOffset; uniform float uScale;
+uniform vec3 uTint; uniform vec3 uEye; uniform float uGlow;
+varying vec3 vColor; varying float vFog;
+void main(){vec3 p=aPosition*uScale+uOffset; float d=length(p-uEye);
+gl_Position=uViewProj*vec4(p,1.0);
+float light=0.52+0.48*max(0.0,dot(normalize(aNormal),normalize(vec3(-0.4,0.8,0.6))));
+vColor=aColor*uTint*mix(light,1.0,uGlow);
+vFog=smoothstep(14.0,30.0,d);}`;
+const fs=`
+precision mediump float; varying vec3 vColor; varying float vFog;
+void main(){gl_FragColor=vec4(mix(vColor,vec3(0.035,0.060,0.093),vFog*0.72),1.0);}`;
+function shader(type,src){const sh=gl.createShader(type);gl.shaderSource(sh,src);gl.compileShader(sh);if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(sh));return sh;}
+let pr;
+try{pr=gl.createProgram();gl.attachShader(pr,shader(gl.VERTEX_SHADER,vs));gl.attachShader(pr,shader(gl.FRAGMENT_SHADER,fs));gl.linkProgram(pr);if(!gl.getProgramParameter(pr,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(pr));}catch(e){$('error').hidden=false;$('errorText').textContent='WebGL initialized, but the renderer could not start. Try a different browser or graphics driver.';console.error(e);return;}
+gl.useProgram(pr);
+const attrs=['aPosition','aNormal','aColor'].map(n=>gl.getAttribLocation(pr,n)), unis={};
+for(const n of ['uViewProj','uOffset','uScale','uTint','uEye','uGlow']) unis[n]=gl.getUniformLocation(pr,n);
+function vertex(arr,p,n,c){arr.push(...p,...n,...c);}
+function tri(arr,a,b,c,n,col){vertex(arr,a,n,col);vertex(arr,b,n,col);vertex(arr,c,n,col);}
+function quad(arr,a,b,c,d,n,col){tri(arr,a,b,c,n,col);tri(arr,a,c,d,n,col);}
+function line(arr,a,b,c){vertex(arr,a,[0,1,0],c);vertex(arr,b,[0,1,0],c);}
+function mesh(data,mode){let b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(data),gl.STATIC_DRAW);return{b,count:data.length/9,mode};}
+function draw(m,offset=[0,0,0],scale=1,tint=[1,1,1],glow=0){gl.bindBuffer(gl.ARRAY_BUFFER,m.b);attrs.forEach((a,i)=>{gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,3,gl.FLOAT,false,36,i*12);});gl.uniform3fv(unis.uOffset,offset);gl.uniform1f(unis.uScale,scale);gl.uniform3fv(unis.uTint,tint);gl.uniform1f(unis.uGlow,glow);gl.drawArrays(m.mode,0,m.count);}
+function perspective(fov,aspect,near,far){const s=1/Math.tan(fov*0.5), f=1/(near-far);return new Float32Array([s/aspect,0,0,0,0,s,0,0,0,0,(far+near)*f,-1,0,0,2*far*near*f,0]);}
+function view(eye,forward){const back=mul(forward,-1), right=norm(cross([0,1,0],back)), up=cross(back,right);return new Float32Array([right[0],up[0],back[0],0,right[1],up[1],back[1],0,right[2],up[2],back[2],0,-dot(right,eye),-dot(up,eye),-dot(back,eye),1]);}
+function matmul(a,b){const out=new Float32Array(16);for(let c=0;c<4;c++)for(let r=0;r<4;r++)for(let k=0;k<4;k++)out[c*4+r]+=a[k*4+r]*b[c*4+k];return out;}
+
+const room=[],lines=[];
+const floor=color(29,45,61),wall=color(23,36,51),ceil=color(16,27,39),panel=color(31,49,65),grid=color(51,75,90),major=color(64,102,116);
+quad(room,[-13,0,5],[13,0,5],[13,0,-23],[-13,0,-23],[0,1,0],floor);
+quad(room,[-13,0,-23],[13,0,-23],[13,8,-23],[-13,8,-23],[0,0,1],wall);
+quad(room,[-13,0,5],[-13,0,-23],[-13,8,-23],[-13,8,5],[1,0,0],wall);
+quad(room,[13,0,-23],[13,0,5],[13,8,5],[13,8,-23],[-1,0,0],wall);
+quad(room,[-13,0,5],[13,0,5],[13,8,5],[-13,8,5],[0,0,-1],wall);
+quad(room,[-13,8,-23],[13,8,-23],[13,8,5],[-13,8,5],[0,-1,0],ceil);
+// Raised back-wall panels and accent lines.
+for(let x=-12;x<13;x+=4){quad(room,[x+.08,.12,-22.96],[Math.min(x+3.92,12.9),.12,-22.96],[Math.min(x+3.92,12.9),7.88,-22.96],[x+.08,7.88,-22.96],[0,0,1],panel);}
+for(let x=-12;x<=12;x+=1){line(lines,[x,.008,5],[x,.008,-23],x%4===0?major:grid);}
+for(let z=-23;z<=5;z+=1){line(lines,[-13,.008,z],[13,.008,z],z%4===0?major:grid);}
+for(let y=0;y<=8;y+=2){line(lines,[-12.99,y,-22.97],[12.99,y,-22.97],grid);line(lines,[-12.99,y,5],[-12.99,y,-23],grid);line(lines,[12.99,y,5],[12.99,y,-23],grid);}
+for(let x=-12;x<=12;x+=4){line(lines,[x,0,-22.92],[x,8,-22.92],major);}
+for(let z=-22;z<5;z+=4){line(lines,[-12.985,0,z],[-12.985,8,z],major);line(lines,[12.985,0,z],[12.985,8,z],major);}
+const accent=color(62,184,173);
+for(let z=-21;z<=3;z+=4){line(lines,[-12.97,7.7,z],[-12.97,7.7,z+2.5],accent);line(lines,[12.97,7.7,z],[12.97,7.7,z+2.5],accent);}
+line(lines,[-12,.02,-22.9],[12,.02,-22.9],accent);
+const roomMesh=mesh(room,gl.TRIANGLES),lineMesh=mesh(lines,gl.LINES);
+function sphereData(){const a=[],rows=20,cols=32;function at(t,p){return[Math.sin(t)*Math.cos(p),Math.cos(t),Math.sin(t)*Math.sin(p)];}for(let i=0;i<rows;i++)for(let j=0;j<cols;j++){const p=[at(i*Math.PI/rows,j*2*Math.PI/cols),at((i+1)*Math.PI/rows,j*2*Math.PI/cols),at((i+1)*Math.PI/rows,(j+1)*2*Math.PI/cols),at(i*Math.PI/rows,(j+1)*2*Math.PI/cols)];for(const k of [0,1,2,0,2,3]){const v=p[k];vertex(a,v,v,[1,1,1]);}}return a;}
+const sphere=mesh(sphereData(),gl.TRIANGLES);
+const ringData=[];for(let i=0;i<64;i++){const a=i*Math.PI/32,b=(i+1)*Math.PI/32;line(ringData,[Math.cos(a),Math.sin(a),0],[Math.cos(b),Math.sin(b),0],[1,1,1]);}
+const ring=mesh(ringData,gl.LINES);
+gl.clearColor(.035,.06,.093,1);gl.enable(gl.DEPTH_TEST);gl.disable(gl.CULL_FACE);
+const modes={flick:{label:'FLICK',count:1},motion:{label:'MOTION',count:1},burst:{label:'BURST',count:3}};
+const sizes={small:.28,normal:.43,large:.63};
+let mode='flick',state='menu',settings={sensitivity:1,fov:74,duration:60,size:'normal'},yaw=0,pitch=0,targets=[],effects=[],t=0,score=0,hits=0,shots=0,streak=0,bestStreak=0,lastTime=0,wasLocked=false,aimStyle='pending',cursor={x:innerWidth/2,y:innerHeight/2},lockAttempt=0,shotId=0,flashTimer=0;
+let bests={};try{bests=JSON.parse(localStorage.getItem('vector-aim-bests-v1')||'{}')||{};}catch{}
+function recordKey(){return [mode,settings.duration,settings.size].join(':');}
+function bestPreview(){$('bestPreview').textContent='Personal best: '+(Object.prototype.hasOwnProperty.call(bests,recordKey())?bests[recordKey()].toLocaleString():'—');}
+function syncSettings(){settings={sensitivity:+$('sensitivity').value,fov:+$('fov').value,duration:+$('duration').value,size:$('size').value};$('sensValue').textContent=settings.sensitivity.toFixed(2);$('fovValue').textContent=settings.fov+'°';bestPreview();}
+for(const id of ['sensitivity','fov','duration','size'])$(id).addEventListener('input',syncSettings);
+for(const b of document.querySelectorAll('.mode'))b.addEventListener('click',()=>{mode=b.dataset.mode;for(const x of document.querySelectorAll('.mode')){let selected=x===b;x.classList.toggle('selected',selected);x.setAttribute('aria-pressed',selected);}syncSettings();previewTargets();});
+function setState(s){state=s;document.body.className=s==='playing'?'active':s==='menu'?'menu':'';for(const id of ['menu','pause','results'])$(id).hidden=s!==id;if(s!=='playing'){$('crosshair').classList.remove('hit','miss');}}
+function forward(){return norm([Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),-Math.cos(yaw)*Math.cos(pitch)]);}
+function getAimRay(x,y){const f=forward(),r=norm(cross(f,[0,1,0])),u=cross(r,f);const bounds=canvas.getBoundingClientRect();const nx=((x-bounds.left)/bounds.width)*2-1,ny=1-((y-bounds.top)/bounds.height)*2;const tan=Math.tan(settings.fov*deg/2);return norm(add(add(f,mul(r,nx*tan*bounds.width/bounds.height)),mul(u,ny*tan)));}
+function raySphere(o,d,c,r){const oc=sub(o,c),b=dot(oc,d),h=b*b-dot(oc,oc)+r*r;if(h<0)return Infinity;const s=Math.sqrt(h),a=-b-s,z=-b+s;return a>0?a:z>0?z:Infinity;}
+function makeTarget(existing=targets){let center;const radius=sizes[settings.size];for(let tries=0;tries<80;tries++){const distance=random(7.8,15.5),angle=random(-30,30)*deg,elev=random(-5,17)*deg;center=[Math.sin(angle)*distance,1.65+Math.sin(elev)*distance,-Math.cos(angle)*distance];if(existing.every(q=>Math.hypot(...sub(center,q.pos))>radius+q.radius+1.05))break;}
+return{pos:center.slice(),base:center.slice(),radius,phase:random(0,Math.PI*2),born:t};}
+function previewTargets(){targets=[];const xs=mode==='burst'?[-4,0.8,5]:mode==='motion'?[3.5]:[2.4];for(let i=0;i<xs.length;i++)targets.push({pos:[xs[i],1.65+i*.8,-10-i*1.8],base:[xs[i],1.65+i*.8,-10-i*1.8],radius:.58,phase:i,born:0});}
+function populate(){targets=[];for(let i=0;i<modes[mode].count;i++)targets.push(makeTarget(targets));}
+function updateHUD(){$('time').textContent=Math.max(0,Math.ceil(settings.duration-t));$('score').textContent=score.toLocaleString();$('hits').textContent=hits;$('accuracy').textContent=(shots?Math.round(hits*100/shots):0)+'%';$('streak').textContent='Streak: '+streak;$('currentMode').textContent=modes[mode].label;$('progress').style.width=100*clamp(1-t/settings.duration,0,1)+'%';$('aimStatus').textContent=aimStyle==='locked'?'Mouse locked':aimStyle==='cursor'?'Cursor aim':'Mouse aim';}
+function crossPosition(x,y){$('crosshair').style.left=x+'px';$('crosshair').style.top=y+'px';}
+function fallback(){if(state!=='playing'||document.pointerLockElement===canvas)return;aimStyle='cursor';crossPosition(cursor.x,cursor.y);updateHUD();}
+function requestAim(){const attempt=++lockAttempt;aimStyle='pending';crossPosition(innerWidth/2,innerHeight/2);canvas.focus({preventScroll:true});if(!canvas.requestPointerLock){fallback();return;}try{const p=canvas.requestPointerLock();if(p&&p.catch)p.catch(()=>{if(attempt===lockAttempt)fallback();});}catch(e){fallback();}setTimeout(()=>{if(attempt===lockAttempt&&aimStyle==='pending')fallback();},700);}
+function start(){syncSettings();yaw=0;pitch=0;t=0;score=hits=shots=streak=bestStreak=0;effects=[];populate();setState('playing');updateHUD();lastTime=performance.now();requestAim();}
+function pause(){if(state!=='playing')return;setState('pause');++lockAttempt;if(document.pointerLockElement===canvas)document.exitPointerLock();}
+function resume(){if(state!=='pause')return;setState('playing');lastTime=performance.now();requestAim();}
+function showMenu(){setState('menu');++lockAttempt;if(document.pointerLockElement===canvas)document.exitPointerLock();yaw=pitch=0;effects=[];syncSettings();previewTargets();}
+function finish(){if(state!=='playing')return;setState('results');++lockAttempt;if(document.pointerLockElement===canvas)document.exitPointerLock();$('finalScore').textContent=score.toLocaleString();$('finalHits').textContent=hits;$('finalAccuracy').textContent=(shots?Math.round(hits*100/shots):0)+'%';$('finalStreak').textContent=bestStreak;$('finalRate').textContent=Math.round(hits*60/settings.duration);$('resultMode').textContent=modes[mode].label+' · '+settings.duration+'S';let key=recordKey();const improved=score>0&&(!Object.prototype.hasOwnProperty.call(bests,key)||score>bests[key]);if(improved){bests[key]=score;try{localStorage.setItem('vector-aim-bests-v1',JSON.stringify(bests));}catch{}}$('newBest').style.display=improved?'block':'none';bestPreview();}
+function shoot(ev){if(state!=='playing'||ev.button!==0||t>=settings.duration)return;shots++;const direction=document.pointerLockElement===canvas?forward():getAimRay(ev.clientX,ev.clientY);
+let index=-1,closest=Infinity;targets.forEach((g,i)=>{const dist=raySphere(eye,direction,g.pos,g.radius);if(dist<closest){closest=dist;index=i;}});
+clearTimeout(flashTimer);$('crosshair').classList.remove('hit','miss');if(index>=0){const target=targets[index];hits++;streak++;bestStreak=Math.max(streak,bestStreak);const pts=100+Math.min(50,(streak-1)*5);score+=pts;effects.push({pos:target.pos.slice(),age:0,radius:target.radius});targets.splice(index,1);targets.push(makeTarget(targets));$('feedback').textContent='+'+pts;$('feedback').classList.remove('show');void $('feedback').offsetWidth;$('feedback').classList.add('show');$('crosshair').classList.add('hit');}else{streak=0;$('crosshair').classList.add('miss');}
+flashTimer=setTimeout(()=>$('crosshair').classList.remove('hit','miss'),115);updateHUD();shotId++;
+}
+document.addEventListener('pointerlockchange',()=>{const locked=document.pointerLockElement===canvas;if(locked){wasLocked=true;if(state!=='playing'){document.exitPointerLock();return;}aimStyle='locked';crossPosition(innerWidth/2,innerHeight/2);updateHUD();}else{const previous=wasLocked;wasLocked=false;if(previous&&state==='playing')pause();}});
+document.addEventListener('pointerlockerror',fallback);
+document.addEventListener('mousemove',ev=>{cursor={x:ev.clientX,y:ev.clientY};if(state!=='playing')return;if(document.pointerLockElement===canvas){const rate=.00225*settings.sensitivity;yaw+=ev.movementX*rate; pitch=clamp(pitch-ev.movementY*rate,-80*deg,80*deg);crossPosition(innerWidth/2,innerHeight/2);}else if(aimStyle!=='pending'){crossPosition(ev.clientX,ev.clientY);}});
+canvas.addEventListener('mousedown',shoot);canvas.addEventListener('contextmenu',ev=>ev.preventDefault());
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&state==='playing'){ev.preventDefault();pause();}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='playing')pause();});
+$('start').onclick=start;$('resume').onclick=resume;$('restart').onclick=start;$('quit').onclick=showMenu;$('again').onclick=start;$('back').onclick=showMenu;
+function update(dt){if(state!=='playing')return;t+=dt;if(t>=settings.duration){t=settings.duration;updateHUD();finish();return;}if(mode==='motion'){for(const target of targets){const age=t-target.born;target.pos[0]=target.base[0]+Math.sin(age*1.65+target.phase)*1.6;target.pos[1]=clamp(target.base[1]+Math.sin(age*2.2+target.phase*.7)*.65,.55,6.8);target.pos[2]=target.base[2]+Math.cos(age*1.1+target.phase)*.55;}}
+effects=effects.filter(e=>{e.age+=dt;return e.age<.22;});updateHUD();}
+function resize(){const dpr=Math.min(2,devicePixelRatio||1),w=Math.max(1,Math.floor(canvas.clientWidth*dpr)),h=Math.max(1,Math.floor(canvas.clientHeight*dpr));if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}gl.viewport(0,0,w,h);}
+function frame(now){const dt=lastTime?Math.min(.12,Math.max(0,(now-lastTime)/1000)):0;lastTime=now;update(dt);resize();gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);const vp=matmul(perspective(settings.fov*deg,canvas.width/canvas.height,.05,60),view(eye,forward()));gl.uniformMatrix4fv(unis.uViewProj,false,vp);gl.uniform3fv(unis.uEye,eye);draw(roomMesh);draw(lineMesh,[0,0,0],1,[1,1,1],.55);
+for(const target of targets){draw(sphere,target.pos,target.radius,color(113,255,209),.5);const dir=norm(sub(eye,target.pos));const core=add(target.pos,mul(dir,target.radius*.81));draw(sphere,core,target.radius*.27,color(234,255,249),1);draw(ring,add(target.pos,[0,0,target.radius*.2]),target.radius*1.25,color(67,189,158),1);}
+for(const e of effects){const fade=1-e.age/.22;draw(ring,e.pos,e.radius*(1.15+e.age*5),[.35*fade,.95*fade,.75*fade],1);}
+requestAnimationFrame(frame);}
+canvas.addEventListener('webglcontextlost',ev=>{ev.preventDefault();pause();$('error').hidden=false;$('errorText').textContent='The graphics context was lost. Reload the page to restart the arena.';});
+syncSettings();previewTargets();setState('menu');updateHUD();requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
